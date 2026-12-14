@@ -74,11 +74,25 @@ fn api_err(status: u16, message: impl Into<String>) -> anyhow::Error {
 
 /// A server's text, cut to a length a message can show (a broken or hostile answer can be huge).
 pub fn short(s: &str) -> String {
-    const MAX: usize = 200;
-    let s = s.trim();
-    match s.char_indices().nth(MAX) {
-        Some((i, _)) => format!("{}…", &s[..i]),
-        None => s.to_string(),
+    const MAX: usize = 80;
+    // No control or direction-changing characters (they could turn the rest of the line around).
+    let clean: String = s.trim().chars().filter(|c| !c.is_control() && !matches!(c, '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')).collect();
+    match clean.char_indices().nth(MAX) {
+        Some((i, _)) => format!("{}…", &clean[..i]),
+        None => clean,
+    }
+}
+
+#[cfg(test)]
+mod short_tests {
+    #[test]
+    fn short_texts() {
+        assert_eq!(super::short("  Not Found "), "Not Found");
+        let long = "\u{202E}😀".repeat(5000);
+        let s = super::short(&long);
+        assert_eq!(s.chars().count(), 81);
+        assert!(!s.contains('\u{202E}'));
+        assert!(s.ends_with('…'));
     }
 }
 

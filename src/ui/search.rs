@@ -68,7 +68,7 @@ pub fn open(win: &Window, query: Option<&str>, within: Option<&str>) {
         }
     });
     // The chips keep their width (all three readable); the sort button shrinks (its text ellipsized).
-    chips.set_propagate_natural_width(true);
+    chips.set_hscrollbar_policy(gtk::PolicyType::Never);
     chips.set_hexpand(false);
     sort_b.set_hexpand(true);
     sort_b.set_halign(gtk::Align::End);
