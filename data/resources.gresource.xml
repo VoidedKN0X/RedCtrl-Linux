@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/com/vknxworks/RedCtrl">
+    <file alias="style.css">style.css</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/app-award-symbolic.svg">icons/scalable/actions/app-award-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/app-comment-symbolic.svg">icons/scalable/actions/app-comment-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/app-communities-symbolic.svg">icons/scalable/actions/app-communities-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/app-downvote-filled-symbolic.svg">icons/scalable/actions/app-downvote-filled-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/app-downvote-symbolic.svg">icons/scalable/actions/app-downvote-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/app-logo-symbolic.svg">icons/scalable/actions/app-logo-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/app-nsfw-symbolic.svg">icons/scalable/actions/app-nsfw-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/app-upvote-filled-symbolic.svg">icons/scalable/actions/app-upvote-filled-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/app-upvote-symbolic.svg">icons/scalable/actions/app-upvote-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/emblem-favorite-symbolic.svg">icons/scalable/actions/emblem-favorite-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/funnel-symbolic.svg">icons/scalable/actions/funnel-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="icons/scalable/actions/mail-inbox-symbolic.svg">icons/scalable/actions/mail-inbox-symbolic.svg</file>
+  </gresource>
+</gresources>

@@ -1,0 +1,30 @@
+[Desktop Entry]
+Type=Application
+Name=RedCtrl
+GenericName=Client for Reddit
+Comment=Browse subreddits, posts and comments; an unofficial client for Reddit
+Exec=redctrl %U
+Icon=com.vknxworks.RedCtrl
+Terminal=false
+Categories=Network;News;Chat;GTK;
+Keywords=reddit;subreddit;forum;posts;comments;news;
+MimeType=x-scheme-handler/reddit;x-scheme-handler/https;x-scheme-handler/http;
+StartupNotify=true
+X-Purism-FormFactor=Workstation;Mobile;
+Actions=Search;Inbox;Submit;Clipboard;
+
+[Desktop Action Search]
+Name=Search
+Exec=redctrl --page=search
+
+[Desktop Action Inbox]
+Name=Inbox
+Exec=redctrl --page=inbox
+
+[Desktop Action Submit]
+Name=Create a post
+Exec=redctrl --page=submit
+
+[Desktop Action Clipboard]
+Name=Open link from clipboard
+Exec=redctrl --page=clipboard
