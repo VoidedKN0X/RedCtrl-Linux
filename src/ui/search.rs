@@ -172,8 +172,11 @@ pub fn open(win: &Window, query: Option<&str>, within: Option<&str>) {
         stack.set_visible_child_name("recent");
     }
     win.push(&page);
-    let e = entry.clone();
-    gtk::glib::idle_add_local_once(move || {
-        e.grab_focus();
-    });
+    // The keyboard only for an empty search (not over results someone asked for).
+    if query.is_none_or(|q| q.trim().is_empty()) {
+        let e = entry.clone();
+        gtk::glib::idle_add_local_once(move || {
+            e.grab_focus();
+        });
+    }
 }
