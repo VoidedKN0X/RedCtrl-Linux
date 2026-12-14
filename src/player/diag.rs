@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! A small playback diagnostics log, so a report like "it got stuck" can be looked into:
+//! A small playback diagnostics log, only when you turn on "Save playback diagnostics" (off by
+//! default), so a report like "it got stuck" can be looked into:
 //! ~/.local/state/redctrl/playback.log (the previous one in playback.log.1). Only technical
 //! facts go in: which client gave the streams, codecs, picture size, bit rates, the decoder
 //! GStreamer picked, frames shown and dropped, the buffer, CPU use, network speed and what the
@@ -21,6 +22,9 @@ pub fn path() -> PathBuf {
 
 /// Appends one line (`event` and `key=value` pairs), starting a new file when this one is full.
 pub fn log(event: &str, fields: &str) {
+    if !crate::data::prefs::load().playback_diagnostics {
+        return;
+    }
     let _g = LOCK.lock();
     let p = path();
     if let Some(dir) = p.parent() {
@@ -33,8 +37,11 @@ pub fn log(event: &str, fields: &str) {
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&p) {
         let _ = writeln!(f, "{now} {event} {fields}");
     }
-    tracing::debug!("diag: {event} {fields}");
 }
 
-
-
+/// Deletes the log (when diagnostics are turned off).
+pub fn clear() {
+    let p = path();
+    let _ = std::fs::remove_file(p.with_extension("log.1"));
+    let _ = std::fs::remove_file(p);
+}

@@ -5,6 +5,10 @@ edition = "2024"
 license = "GPL-3.0-only"
 description = "RedCtrl for Linux phones: a native Reddit client without ads (GTK4/libadwaita)"
 
+[features]
+# Test and debug hooks (screens, mocks, measuring): never in release builds.
+testhooks = []
+
 [dependencies]
 gtk = { package = "gtk4", version = "0.11", features = ["v4_20"] }
 gio = { version = "0.22", features = ["v2_70"] }

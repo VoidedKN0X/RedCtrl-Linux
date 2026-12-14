@@ -9,6 +9,10 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Prefs {
+    /// The app may run without its window (inbox checks, or NtfyCtrl waking it for them).
+    pub run_in_background: bool,
+    /// Keep a small technical playback log (for bug reports). Off unless you turn it on.
+    pub playback_diagnostics: bool,
     /// "system", "light", "dark" or "black".
     pub theme: String,
     /// The tones come from the phone's accent colour instead of the app's own.
@@ -65,6 +69,8 @@ pub struct Prefs {
 impl Default for Prefs {
     fn default() -> Self {
         Self {
+            run_in_background: true,
+            playback_diagnostics: false,
             theme: "system".into(),
             wallpaper_colour: true,
             reduce_transparency: false,

@@ -54,7 +54,8 @@ pub fn open(win: &Window, query: Option<&str>, within: Option<&str>) {
         let b = sort_b.clone();
         move |s: &State| {
             let txt = if s.sort == "top" || s.sort == "comments" || s.sort == "relevance" { format!("{} · {}", feed::sort_name(&s.sort), feed::time_name(&s.time)) } else { feed::sort_name(&s.sort).to_string() };
-            b.set_child(Some(&adw::ButtonContent::builder().icon_name("view-sort-descending-symbolic").label(txt).build()));
+            b.set_child(Some(&adw::ButtonContent::builder().icon_name("view-sort-descending-symbolic").label(txt.as_str()).can_shrink(true).build()));
+            b.set_tooltip_text(Some(&txt));
         }
     };
     set_sort_label(&state.borrow());
@@ -66,7 +67,11 @@ pub fn open(win: &Window, query: Option<&str>, within: Option<&str>) {
             v.reload_with(Some(page_fn(&st.borrow())));
         }
     });
-    chips.set_hexpand(true);
+    // The chips keep their width (all three readable); the sort button shrinks (its text ellipsized).
+    chips.set_propagate_natural_width(true);
+    chips.set_hexpand(false);
+    sort_b.set_hexpand(true);
+    sort_b.set_halign(gtk::Align::End);
     bar.append(&chips);
     bar.append(&sort_b);
     top.append(&bar);

@@ -133,6 +133,10 @@ fn notifications_group(win: &Window, s: &prefs::Prefs) -> Group {
         t("The app starts at login without a window and checks on a timer (one small request per check). With NtfyCtrl installed, NtfyCtrl does this instead.")
     };
     let g = Group::new(Some(t("Notifications"))).with_footer(foot);
+    g.add(&widgets::switch_row(t("Run in the background"), Some(t("Checks your inbox while the app is closed. Off: no notifications until you open it again")), Some("preferences-system-time-symbolic"), s.run_in_background, |v| {
+        update(|p| p.run_in_background = v);
+        crate::data::notifier::apply();
+    }));
     let signed = crate::reddit::auth::signed_in();
     let r = widgets::switch_row(t("Inbox notifications"), Some(if signed { t("New messages, replies and mentions") } else { t("Sign in first") }), Some("preferences-system-notifications-symbolic"), s.notify_inbox, |v| {
         update(|p| p.notify_inbox = v);
@@ -200,6 +204,12 @@ fn connection_group(win: &Window) -> Group {
     g.add(&widgets::button_row(t("Clear the picture cache"), None, Some("edit-clear-all-symbolic"), move || {
         crate::ui::images::clear_cache();
         w.toast(t("Done"));
+    }));
+    g.add(&widgets::switch_row(t("Save playback diagnostics"), Some(t("Keeps a small technical log of video playback on this phone, for bug reports")), Some("document-properties-symbolic"), prefs::load().playback_diagnostics, |on| {
+        update(|p| p.playback_diagnostics = on);
+        if !on {
+            crate::player::diag::clear();
+        }
     }));
     let w = win.clone();
     g.add(&widgets::button_row(t("Copy the playback log"), Some(t("Technical facts only (codecs, decoder, what the watchdog did), no titles or addresses")), Some("edit-copy-symbolic"), move || {

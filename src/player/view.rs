@@ -109,7 +109,7 @@ impl Player {
             spinner,
             error,
             seeking: Cell::new(false),
-            software: Cell::new(std::env::var(format!("{}_HW_DECODE", crate::ENV)).as_deref() == Ok("0")),
+            software: Cell::new(crate::env("HW_DECODE").as_deref() == Some("0")),
             start_ms: Cell::new(0),
             tick: RefCell::new(None),
             hide_at: Cell::new(0),

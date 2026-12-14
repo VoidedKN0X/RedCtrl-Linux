@@ -475,5 +475,10 @@
 "{n} post": "{n} post",
 "{n} posts": "{n} posts",
 "{n} vote": "{n} stem",
-"{n} votes": "{n} stemmen"
+"{n} votes": "{n} stemmen",
+"Save playback diagnostics": "Afspeeldiagnose bewaren",
+"Keeps a small technical log of video playback on this phone, for bug reports": "Houdt op deze telefoon een klein technisch logboek van het afspelen van video bij, voor foutmeldingen",
+"Run in the background": "Op de achtergrond uitvoeren",
+"Checks your inbox while the app is closed. Off: no notifications until you open it again": "Controleert je inbox terwijl de app gesloten is. Uit: geen meldingen tot je hem weer opent",
+"Reddit sent an answer the app doesn't understand": "Reddit stuurde een antwoord dat de app niet begrijpt"
 }

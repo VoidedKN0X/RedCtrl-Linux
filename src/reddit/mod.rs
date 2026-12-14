@@ -35,7 +35,7 @@ fn test_base() -> Option<String> {
     if !crate::test_mode() {
         return None;
     }
-    std::env::var("REDCTRL_API").ok().filter(|s| s.starts_with("http://127.0.0.1:") || s.starts_with("http://localhost:")).map(|s| s.trim_end_matches('/').to_string())
+    crate::hook!("REDCTRL_API").ok().filter(|s| s.starts_with("http://127.0.0.1:") || s.starts_with("http://localhost:")).map(|s| s.trim_end_matches('/').to_string())
 }
 
 /// `linux:com.vknxworks.RedCtrl:1.0.0 (by /u/name)` once we know who you are.
@@ -69,7 +69,17 @@ impl std::fmt::Display for ApiError {
 impl std::error::Error for ApiError {}
 
 fn api_err(status: u16, message: impl Into<String>) -> anyhow::Error {
-    anyhow::Error::new(ApiError { status, message: message.into() })
+    anyhow::Error::new(ApiError { status, message: short(&message.into()) })
+}
+
+/// A server's text, cut to a length a message can show (a broken or hostile answer can be huge).
+pub fn short(s: &str) -> String {
+    const MAX: usize = 200;
+    let s = s.trim();
+    match s.char_indices().nth(MAX) {
+        Some((i, _)) => format!("{}…", &s[..i]),
+        None => s.to_string(),
+    }
 }
 
 // ---------------------------------------------------------------- rate limit
@@ -169,12 +179,16 @@ pub async fn call(method: reqwest::Method, path: &str, query: &[(&str, String)],
         if !(200..300).contains(&status) {
             let v: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
             let msg = v.get("message").and_then(Value::as_str).or_else(|| v.get("explanation").and_then(Value::as_str)).or_else(|| v.get("reason").and_then(Value::as_str)).map(str::to_string);
-            return Err(api_err(status, msg.unwrap_or_else(|| status_text(status))));
+            // Reddit's own texts for these ("Not Found", "Forbidden", …) are English only.
+            let known = matches!(status, 403 | 404 | 500..=599);
+            return Err(api_err(status, if known { status_text(status) } else { msg.unwrap_or_else(|| status_text(status)) }));
         }
         if text.trim().is_empty() {
             return Ok(Value::Null);
         }
-        let v: Value = serde_json::from_str(&text)?;
+        let Ok(v) = serde_json::from_str::<Value>(&text) else {
+            return Err(api_err(status, crate::i18n::t("Reddit sent an answer the app doesn't understand")));
+        };
         check_json_errors(&v)?;
         return Ok(v);
     }

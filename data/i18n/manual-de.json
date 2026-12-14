@@ -475,5 +475,10 @@
 "{n} post": "{n} Beitrag",
 "{n} posts": "{n} Beiträge",
 "{n} vote": "{n} Stimme",
-"{n} votes": "{n} Stimmen"
+"{n} votes": "{n} Stimmen",
+"Save playback diagnostics": "Wiedergabediagnose speichern",
+"Keeps a small technical log of video playback on this phone, for bug reports": "Führt auf diesem Telefon ein kleines technisches Protokoll der Videowiedergabe, für Fehlerberichte",
+"Run in the background": "Im Hintergrund ausführen",
+"Checks your inbox while the app is closed. Off: no notifications until you open it again": "Prüft deinen Posteingang, während die App geschlossen ist. Aus: keine Benachrichtigungen, bis du sie wieder öffnest",
+"Reddit sent an answer the app doesn't understand": "Reddit hat eine Antwort geschickt, die die App nicht versteht"
 }

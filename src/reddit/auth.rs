@@ -135,12 +135,17 @@ async fn token_request(client_id: &str, form: &[(&str, &str)]) -> anyhow::Result
         }
         let msg = match e.as_str() {
             "unsupported_grant_type" | "invalid_client" | "unauthorized_client" => crate::i18n::t("Reddit doesn't accept this client id. Check that the app is of type \"installed app\".").to_string(),
-            _ => crate::i18n::f("Reddit refused the sign-in ({a0})", &[("a0", &e)]),
+            _ => crate::i18n::f("Reddit refused the sign-in ({a0})", &[("a0", &super::short(&e))]),
         };
         return Err(anyhow::Error::new(super::ApiError { status, message: msg }));
     }
     if !(200..300).contains(&status) || v.get("access_token").is_none() {
-        let msg = if status == 401 { crate::i18n::t("Reddit doesn't accept this client id. Check that the app is of type \"installed app\".").to_string() } else { crate::i18n::f("Reddit answered with error {a0}", &[("a0", &status)]) };
+        let msg = match status {
+            401 => crate::i18n::t("Reddit doesn't accept this client id. Check that the app is of type \"installed app\".").to_string(),
+            200..=299 => crate::i18n::t("Reddit sent an answer the app doesn't understand").to_string(),
+            500..=599 => crate::i18n::t("Reddit is having trouble; try again later").to_string(),
+            _ => crate::i18n::f("Reddit answered with error {a0}", &[("a0", &status)]),
+        };
         return Err(anyhow::Error::new(super::ApiError { status, message: msg }));
     }
     Ok(v)

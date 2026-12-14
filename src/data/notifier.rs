@@ -23,7 +23,8 @@ thread_local! {
 
 /// Notifications are on and there's an account to check.
 pub fn wanted() -> bool {
-    crate::data::prefs::load().notify_inbox && crate::reddit::auth::account().is_some()
+    let p = crate::data::prefs::load();
+    p.run_in_background && p.notify_inbox && crate::reddit::auth::account().is_some()
 }
 
 fn autostart_path() -> std::path::PathBuf {
@@ -40,7 +41,7 @@ fn set_autostart(on: bool) {
         let _ = std::fs::remove_file(&p);
         return;
     }
-    let exe = std::env::current_exe().map(|e| e.to_string_lossy().to_string()).unwrap_or_else(|_| crate::BINARY.into());
+    let exe = crate::exe_path();
     let body = format!(
         "[Desktop Entry]\nType=Application\nName={} (background)\nComment=New messages, replies and mentions\nExec={exe} --background\nIcon={}\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n",
         crate::APP_NAME,

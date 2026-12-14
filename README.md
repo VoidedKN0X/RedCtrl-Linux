@@ -93,36 +93,6 @@ sh install.sh
 
 `install.sh` puts `redctrl`, its app-grid entry and icon into `~/.local` (no root).
 
-## Build
-
-Cross-compiled on a PC for aarch64 musl against a sysroot of the phone's libraries
-(`scripts/make-sysroot.sh`): `sh scripts/build-phone.sh --release`, `sh scripts/make-release.sh` for
-the tarball, `scripts/install-phone.sh` to install over SSH. Translations:
-`python3 -I scripts/i18n.py` (tables from `data/i18n/manual-*.json`, 0 missing). The icon:
-`python3 -I scripts/make-icon.py data/icons/com.vknxworks.RedCtrl.png`. `sh scripts/gresource.sh`
-lists the bundled icons. Every name of the app is in `src/main.rs` (APP_NAME, APP_ID, BINARY,
-RESOURCE_BASE, ENV) and Cargo.toml; `sh scripts/rename.sh NewName` renames it everywhere.
-
-## Testing
-
-`cargo test` runs the parsers (Reddit's JSON, its rendered markdown, links, sign-in answers,
-backups). `cargo test -- --ignored mock_flow` runs the whole API (application-only and signed-in
-tokens, token renewal, rate-limit headers, every read and write call, the picture upload, sign-out)
-against `tests/mock/mock_reddit.py`, a local stand-in for Reddit with made-up communities, people and
-posts (`sh tests/mock/make_media.sh` makes its synthetic pictures and HLS video). No Reddit account
-is ever used.
-
-Hooks: `REDCTRL_TEST=1` runs a separate instance (app id `com.vknxworks.RedCtrl.Test`, its own
-keyring items; point `HOME` and the `XDG_*` folders at a temporary folder),
-`REDCTRL_API=http://127.0.0.1:<port>` sends every call to the mock, `REDCTRL_FAKE_KEYRING=1` keeps
-secrets in memory, `REDCTRL_NO_BROWSER=1` lets the sign-in follow the mock's redirect by itself,
-`REDCTRL_TAB=home|communities|inbox`, `REDCTRL_PAGE=` a target from `src/ui/mod.rs` (`post/<id>`,
-`r/<name>`, `r/<name>/about`, `u/<name>`, `search/<q>`, `submit`, `compose`, `you`, `settings`,
-`filters`, `blocked`, `saved`, `history`, `signin`, `setup`, `image/<url>`, `inbox/<filter>`,
-`check-inbox`, …; steps joined with `;`), `REDCTRL_THEME`, `REDCTRL_AUTOPLAY=1`,
-`REDCTRL_NOTIFY_ALWAYS=1`, `REDCTRL_HW_DECODE=0`, `REDCTRL_LOG=debug`. `redctrl --test-forget-keys`
-(with `REDCTRL_TEST=1`) removes the test instance's keyring items.
-
 ## Licence
 
 GPL-3.0-only, like the other Ctrl apps.
@@ -142,3 +112,5 @@ Reddit's own in your browser; it comes back to 127.0.0.1:65010 on the phone, so 
 free while signing in. Everything was tested against a local mock of the API with made-up data (no
 Reddit account was used): the first real sign-in, a real picture upload to Reddit's storage and
 Reddit's live rate limits are for you to check.
+
+Building from source and testing: see [DEVELOPMENT.md](DEVELOPMENT.md).

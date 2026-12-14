@@ -2,6 +2,19 @@
 //! RedCtrl for Linux phones: an unofficial client for Reddit on GTK4/libadwaita, through Reddit's
 //! official API with your own app id. No ads, no tracking. Not affiliated with Reddit Inc.
 
+/// A test or debug hook from the environment (`<APP>_TAB`, …): only in builds with the
+/// `testhooks` feature; release builds don't read (or contain) them.
+#[macro_export]
+macro_rules! hook {
+    ($name:literal) => {{
+        #[cfg(feature = "testhooks")]
+        let v = std::env::var($name);
+        #[cfg(not(feature = "testhooks"))]
+        let v: Result<String, std::env::VarError> = Err(std::env::VarError::NotPresent);
+        v
+    }};
+}
+
 mod data;
 mod i18n;
 mod ntfyctrl;
@@ -28,8 +41,11 @@ pub const RESOURCE_BASE: &str = "/com/vknxworks/RedCtrl";
 /// Prefix of the test hooks (REDCTRL_TEST, REDCTRL_TAB, REDCTRL_PAGE, …).
 pub const ENV: &str = "REDCTRL";
 
-/// An environment hook: REDCTRL_<name>.
+/// A test hook from the environment, REDCTRL_<name>: only in builds with the `testhooks` feature.
 pub fn env(name: &str) -> Option<String> {
+    if !cfg!(feature = "testhooks") {
+        return None;
+    }
     std::env::var(format!("{ENV}_{name}")).ok()
 }
 
@@ -41,6 +57,9 @@ static FOREGROUND: AtomicBool = AtomicBool::new(false);
 /// and the XDG folders at a temporary folder too). REDCTRL_API=http://127.0.0.1:<port> then sends
 /// every API call to a local mock.
 pub fn test_mode() -> bool {
+    if !cfg!(feature = "testhooks") {
+        return false;
+    }
     static T: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *T.get_or_init(|| env("TEST").is_some())
 }
@@ -65,9 +84,17 @@ pub fn background_busy() -> bool {
     data::notifier::keeps_running()
 }
 
+/// This program's path for desktop entries (autostart, web links): never the " (deleted)" that
+/// /proc/self/exe shows while an update replaces the running file.
+pub fn exe_path() -> String {
+    let p = std::env::current_exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
+    let p = p.strip_suffix(" (deleted)").unwrap_or(&p).to_string();
+    if p.is_empty() { BINARY.to_string() } else { p }
+}
+
 fn main() -> gtk::glib::ExitCode {
     tracing_subscriber::fmt()
-        .with_env_filter(tracing_subscriber::EnvFilter::try_from_env(format!("{ENV}_LOG")).unwrap_or_else(|_| format!("warn,{BINARY}=info").into()))
+        .with_env_filter(tracing_subscriber::EnvFilter::try_from_env(format!("{ENV}_LOG")).unwrap_or_else(|_| "warn".into()))
         .init();
     let _ = rt::rt();
     let _ = gst::init();
@@ -159,7 +186,7 @@ fn main() -> gtk::glib::ExitCode {
     });
     let mut args: Vec<String> = std::env::args().collect();
     // A test instance's keyring items, removed after testing.
-    if args.iter().any(|a| a == "--test-forget-keys") {
+    if cfg!(feature = "testhooks") && args.iter().any(|a| a == "--test-forget-keys") {
         let ok = data::keys::forget_test_items();
         println!("{}", if ok { "removed the test instance's keyring items" } else { "only with REDCTRL_TEST=1" });
         return if ok { 0.into() } else { 1.into() };
@@ -192,6 +219,7 @@ fn activate(app: &adw::Application, show: bool) {
         win.start();
         win.present();
     }
+    data::defaults::migrate();
     let a = app.clone();
     gtk::glib::timeout_add_seconds_local(20, move || {
         let visible = ui::window::Window::current().is_some_and(|w| w.widget().is_visible());
