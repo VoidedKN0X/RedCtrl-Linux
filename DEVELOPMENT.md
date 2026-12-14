@@ -31,3 +31,5 @@ secrets in memory, `REDCTRL_NO_BROWSER=1` lets the sign-in follow the mock's red
 `check-inbox`, …; steps joined with `;`), `REDCTRL_THEME`, `REDCTRL_AUTOPLAY=1`,
 `REDCTRL_NOTIFY_ALWAYS=1`, `REDCTRL_HW_DECODE=0`, `REDCTRL_LOG=debug`. `redctrl --test-forget-keys`
 (with `REDCTRL_TEST=1`) removes the test instance's keyring items.
+
+Blur (blurbar.rs, shared by every Ctrl app) in test builds: `REDCTRL_TEST_FRAMES=<s>[,<s>]` scrolls the biggest list under the floating bar and prints frame times; `CTRL_BLUR=0` (no blur), `CTRL_BLUR_RADIUS=<dp>`, `CTRL_BLUR_DOWNSCALE=<n>`.

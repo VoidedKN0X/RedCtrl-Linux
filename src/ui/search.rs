@@ -67,14 +67,14 @@ pub fn open(win: &Window, query: Option<&str>, within: Option<&str>) {
             v.reload_with(Some(page_fn(&st.borrow())));
         }
     });
-    // The chips keep their width (all three readable); the sort button shrinks (its text ellipsized).
-    chips.set_hscrollbar_policy(gtk::PolicyType::Never);
-    chips.set_hexpand(false);
-    sort_b.set_hexpand(true);
-    sort_b.set_halign(gtk::Align::End);
+    // The chips get the whole width (all three readable in every language); the sort button has its
+    // own line under them, lined up with the chips.
+    chips.set_hexpand(true);
     bar.append(&chips);
-    bar.append(&sort_b);
     top.append(&bar);
+    sort_b.set_halign(gtk::Align::Start);
+    sort_b.set_margin_start(8);
+    top.append(&sort_b);
     let (w, st, v) = (win.clone(), state.clone(), view.clone());
     let ssl = Rc::new(set_sort_label);
     sort_b.connect_clicked(move |_| {
