@@ -8,7 +8,7 @@ sh scripts/build-phone.sh --release
 R=target/release-pkg/RedCtrl-Linux-$V-aarch64-alpine
 rm -rf "$R"; mkdir -p "$R"
 cp target/aarch64-unknown-linux-musl/release/redctrl "$R/"
-cp data/com.vknxworks.RedCtrl.desktop data/icons/com.vknxworks.RedCtrl.png LICENSE "$R/"
+cp data/com.vknxworks.RedCtrl.desktop data/com.vknxworks.RedCtrl.metainfo.xml data/icons/com.vknxworks.RedCtrl.png LICENSE "$R/"
 cat > "$R/install.sh" <<'INST'
 #!/bin/sh
 # Installs RedCtrl for the current user (no root). Run on the phone:  sh install.sh

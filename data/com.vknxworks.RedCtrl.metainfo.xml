@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.vknxworks.RedCtrl</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>RedCtrl</name>
+  <summary>Browse subreddits, posts and comments; an unofficial client for Reddit</summary>
+  <developer id="com.vknxworks">
+    <name>VKNXWorks</name>
+  </developer>
+  <description>
+    <p>RedCtrl is an unofficial Reddit client. It uses Reddit's official API with a free app id of your own: no ads, no promoted posts, no trackers, no web views.</p>
+    <p>Not affiliated with Reddit Inc.; Reddit is a trademark of Reddit Inc. Written natively in Rust with GTK 4 and libadwaita for postmarketOS and other Linux phones with Phosh: no Android runtime, no emulation, no web view.</p>
+    <ul>
+      <li>Feeds, communities, posts and comments</li>
+      <li>Vote, save, reply and post</li>
+      <li>Inbox and notifications</li>
+      <li>Profiles, your communities and custom feeds</li>
+      <li>Search and history</li>
+      <li>Content settings and a data saver</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.vknxworks.RedCtrl.desktop</launchable>
+  <url type="homepage">https://github.com/VoidedKN0X/RedCtrl-Linux</url>
+  <url type="bugtracker">https://github.com/VoidedKN0X/RedCtrl-Linux/issues</url>
+  <url type="vcs-browser">https://github.com/VoidedKN0X/RedCtrl-Linux</url>
+  <categories>
+    <category>Network</category>
+    <category>News</category>
+    <category>Chat</category>
+  </categories>
+  <provides>
+    <binary>redctrl</binary>
+  </provides>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>touch</control>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="social-info">mild</content_attribute>
+    <content_attribute id="violence-realistic">moderate</content_attribute>
+    <content_attribute id="sex-themes">moderate</content_attribute>
+    <content_attribute id="language-profanity">intense</content_attribute>
+    <content_attribute id="language-humor">moderate</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="1.0.1" date="2026-12-15">
+      <description>
+        <p>Full review: memory leaks fixed, lower idle battery use, smoother scrolling with the Android blur, text grows with the system text size, no keyboard popping up on page open, a "Run in the background" switch where the app can run in the background, translations and dates in your language, and many smaller look and stability fixes.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RedCtrl-Linux/releases/tag/v1.0.1</url>
+    </release>
+    <release version="1.0.0" date="2026-12-14">
+      <description>
+        <p>First release.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RedCtrl-Linux/releases/tag/v1.0.0</url>
+    </release>
+  </releases>
+</component>
