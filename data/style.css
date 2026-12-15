@@ -48,6 +48,9 @@ progressbar > trough > progress { background: var(--accent-bg-color); }
 headerbar.ctrl-backbar { padding: 8px 14px 8px 14px; min-height: 52px; background: var(--window-bg-color); box-shadow: none; }
 headerbar.ctrl-backbar .start > .square-button { min-width: 44px; min-height: 44px; margin-right: 6px; }
 headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
+/* The search screen's top bar: the back square and the field, at the header bar's 20 px gutters. */
+.ctrl-searchbar { padding: 8px 20px; min-height: 52px; background: var(--window-bg-color); }
+.ctrl-searchbar .square-button image { -gtk-icon-size: 20px; }
 .back-title { font-size: 16.5pt; font-weight: 700; letter-spacing: -0.4px; }
 
 /* Shared Ctrl pieces */

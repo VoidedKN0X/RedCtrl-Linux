@@ -161,9 +161,17 @@ pub fn open(win: &Window, query: Option<&str>, within: Option<&str>) {
             stk.set_visible_child_name("recent");
         }
     });
-    let (page, hb) = widgets::page("", &stack);
-    page.set_title(t("Search"));
-    hb.set_title_widget(Some(&entry));
+    // The search field beside the back button, out to the right gutter: in a header bar it stayed a
+    // centred title (or its natural width) with an empty gap on the right.
+    let bar = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    bar.add_css_class("ctrl-searchbar");
+    let back = gtk::Button::builder().icon_name("go-previous-symbolic").tooltip_text(t("Back")).css_classes(["square-button"]).valign(gtk::Align::Center).action_name("navigation.pop").build();
+    bar.append(&back);
+    bar.append(&entry);
+    let tv = adw::ToolbarView::new();
+    tv.add_top_bar(&bar);
+    tv.set_content(Some(&stack));
+    let page = adw::NavigationPage::builder().title(t("Search")).child(&tv).build();
     if query.is_some_and(|q| !q.is_empty()) {
         stack.set_visible_child_name("results");
         view.reload();
