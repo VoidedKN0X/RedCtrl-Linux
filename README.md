@@ -7,6 +7,10 @@ Rust + GTK4/libadwaita, in the Ctrl Tonal look of the Ctrl series. It uses Reddi
 (oauth.reddit.com) with a free app id of your own: no ads, no promoted posts, no trackers, no
 web views. **Not affiliated with Reddit Inc.; Reddit is a trademark of Reddit Inc.**
 
+## Screenshots
+
+<p><img src="data/screenshots/1-home.png" width="200" alt="Your home feed"> <img src="data/screenshots/2-post.png" width="200" alt="A post with its comments"> <img src="data/screenshots/3-community.png" width="200" alt="A community"></p>
+
 ## First start: your own Reddit app id
 
 Reddit only lets third-party apps in with an app id. Making one is free and takes a minute; the

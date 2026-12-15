@@ -21,6 +21,24 @@
     </ul>
   </description>
   <launchable type="desktop-id">com.vknxworks.RedCtrl.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Your home feed</caption>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/RedCtrl-Linux/main/data/screenshots/1-home.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A post with its comments</caption>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/RedCtrl-Linux/main/data/screenshots/2-post.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A community</caption>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/RedCtrl-Linux/main/data/screenshots/3-community.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The inbox</caption>
+      <image>https://raw.githubusercontent.com/VoidedKN0X/RedCtrl-Linux/main/data/screenshots/4-inbox.png</image>
+    </screenshot>
+  </screenshots>
   <url type="homepage">https://github.com/VoidedKN0X/RedCtrl-Linux</url>
   <url type="bugtracker">https://github.com/VoidedKN0X/RedCtrl-Linux/issues</url>
   <url type="vcs-browser">https://github.com/VoidedKN0X/RedCtrl-Linux</url>
