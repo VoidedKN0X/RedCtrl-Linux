@@ -19,7 +19,7 @@ const LICENCE_URL: &str = "https://www.gnu.org/licenses/gpl-3.0.html";
 fn stat(value: &str, label: &str) -> gtk::Box {
     let b = gtk::Box::new(gtk::Orientation::Vertical, 2);
     b.set_hexpand(true);
-    b.append(&gtk::Label::builder().label(value).xalign(0.0).css_classes(["stat-value", "numeric"]).build());
+    b.append(&gtk::Label::builder().label(value).xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["stat-value", "numeric"]).build());
     b.append(&gtk::Label::builder().label(label).xalign(0.0).wrap(true).css_classes(["dim-label", "caption"]).build());
     b
 }
@@ -146,10 +146,9 @@ pub fn open(win: &Window) {
     sub.set_margin_top(8);
     body.append(&sub);
     for s in [format!("{} {} · VKNXWorks", crate::APP_NAME, env!("CARGO_PKG_VERSION")).to_uppercase(), "AD-FREE · TRACKER-FREE · AARCH64".to_string()] {
-        body.append(&gtk::Label::builder().label(s).css_classes(["ctrl-label"]).margin_top(10).build());
+        body.append(&gtk::Label::builder().label(s).wrap(true).justify(gtk::Justification::Center).css_classes(["ctrl-label"]).margin_top(10).build());
     }
     let (page, _) = widgets::page(t("You"), &widgets::scroll(&body));
-    page.set_tag(Some("you"));
     win.push(&page);
 }
 
@@ -167,7 +166,6 @@ pub fn open_list(win: &Window, what: &str) {
     view.set_empty(t("Nothing here"), "");
     view.reload();
     let (page, _) = widgets::page(title, &view.root);
-    page.set_tag(Some(what));
     win.push(&page);
 }
 
@@ -205,6 +203,5 @@ pub fn open_history(win: &Window) {
         });
     });
     hb.pack_end(&clear);
-    page.set_tag(Some("history"));
     win.push(&page);
 }

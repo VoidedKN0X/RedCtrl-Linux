@@ -170,7 +170,7 @@ pub fn comment(win: &Window, th: &Thread, c: Comment, depth: i32) -> gtk::Widget
     acts.append(&postcard::vote_pill(win, &c.name, c.likes, c.score, c.score_hidden, c.locked));
     let reply = gtk::Button::builder().css_classes(["flat", "action-button"]).tooltip_text(t("Reply")).build();
     if depth < 3 {
-        reply.set_child(Some(&adw::ButtonContent::builder().icon_name("mail-reply-sender-symbolic").label(t("Reply")).build()));
+        reply.set_child(Some(&adw::ButtonContent::builder().icon_name("mail-reply-sender-symbolic").label(t("Reply")).can_shrink(true).build()));
     } else {
         reply.set_icon_name("mail-reply-sender-symbolic");
     }

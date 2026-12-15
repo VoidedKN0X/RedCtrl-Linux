@@ -49,7 +49,7 @@ pub fn open(win: &Window, sub: Option<&str>) {
     let set_sub_label = {
         let b = sub_b.clone();
         move |s: &str| {
-            b.set_child(Some(&adw::ButtonContent::builder().icon_name("app-communities-symbolic").label(if s.is_empty() { t("Choose a community").to_string() } else { format!("r/{s}") }).build()));
+            b.set_child(Some(&adw::ButtonContent::builder().icon_name("app-communities-symbolic").label(if s.is_empty() { t("Choose a community").to_string() } else { format!("r/{s}") }).can_shrink(true).build()));
         }
     };
     set_sub_label(&form.sub.borrow());
@@ -66,7 +66,7 @@ pub fn open(win: &Window, sub: Option<&str>) {
     let img_box = gtk::Box::new(gtk::Orientation::Vertical, 8);
     let img_pic = gtk::Picture::builder().height_request(200).content_fit(gtk::ContentFit::Contain).visible(false).build();
     let img_b = gtk::Button::builder().css_classes(["pill-button"]).halign(gtk::Align::Start).build();
-    img_b.set_child(Some(&adw::ButtonContent::builder().icon_name("insert-image-symbolic").label(t("Choose a picture")).build()));
+    img_b.set_child(Some(&adw::ButtonContent::builder().icon_name("insert-image-symbolic").label(t("Choose a picture")).can_shrink(true).build()));
     img_box.append(&img_pic);
     img_box.append(&img_b);
     stack.add_named(&img_box, Some("image"));
@@ -187,7 +187,6 @@ pub fn open(win: &Window, sub: Option<&str>) {
 
     let clamp = adw::Clamp::builder().maximum_size(720).child(&body).build();
     let (page, header) = widgets::page(t("Create a post"), &widgets::scroll(&clamp));
-    page.set_tag(Some("submit"));
     let post_b = gtk::Button::builder().label(t("Post")).css_classes(["suggested-action", "pill-button"]).valign(gtk::Align::Center).build();
     header.pack_end(&post_b);
     let w = win.clone();

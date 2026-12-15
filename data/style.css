@@ -3,7 +3,7 @@
 /* Shapes: cards and grouped lists 28 (Island), controls 14, fields 16, dialogs 30, menus 16, posters 14. */
 .card, list.boxed-list, .boxed-list { border-radius: 28px; background: var(--card-bg-color); border: none; box-shadow: none; }
 list.boxed-list > row { border-color: var(--ctrl-divider); }
-button:not(.circular):not(.flat):not(.pill):not(.ctrl-tab) { border-radius: 14px; }
+button:not(.circular):not(.flat):not(.pill):not(.ctrl-tab):not(.action-button):not(.add-comment):not(.community-picker):not(.cover):not(.cta):not(.join-button):not(.media-button):not(.pill-button):not(.pin-key):not(.sort-button):not(.square-button) { border-radius: 14px; }
 entry, .entry, textview.ctrl-text { border-radius: 16px; }
 .dim-label, .caption-muted { color: var(--ctrl-muted); opacity: 1; }
 /* Row icons in small rounded tiles (GroupRow: 36, corners 12, icon 18, grey icons in the text colour). */
@@ -40,7 +40,7 @@ progressbar > trough > progress { background: var(--accent-bg-color); }
 .ctrl-tabbar.solid { background: var(--ctrl-highest); }
 .ctrl-tab { min-width: 48px; min-height: 48px; padding: 0 14px; margin: 6px 0; border-radius: 999px; background: transparent; color: var(--ctrl-muted); box-shadow: none; transition: background 200ms, color 200ms; }
 .ctrl-tab.selected { background: var(--ctrl-tab-fill); color: var(--ctrl-tab-ink); padding: 0 18px; }
-.ctrl-tab-label { font-weight: 600; font-size: 14px; }
+.ctrl-tab-label { font-weight: 600; font-size: 10.5pt; }
 
 /* Sub screen top bars (CtrlSubTopBar): a 44 square back button with a thin edge, the title on the left
    (headlineSmall: 24, bold, tight). */
@@ -48,24 +48,24 @@ progressbar > trough > progress { background: var(--accent-bg-color); }
 headerbar.ctrl-backbar { padding: 8px 14px 8px 14px; min-height: 52px; background: var(--window-bg-color); box-shadow: none; }
 headerbar.ctrl-backbar .start > .square-button { min-width: 44px; min-height: 44px; margin-right: 6px; }
 headerbar.ctrl-backbar .square-button image { -gtk-icon-size: 20px; }
-.back-title { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+.back-title { font-size: 16.5pt; font-weight: 700; letter-spacing: -0.4px; }
 
 /* Shared Ctrl pieces */
 /* CtrlWordmark: the app's name, titleSmall (15, semibold) in the muted tone. */
-.ctrl-wordmark { font-weight: 600; font-size: 15px; color: var(--ctrl-muted); }
+.ctrl-wordmark { font-weight: 600; font-size: 11.25pt; color: var(--ctrl-muted); }
 /* A tab's top bar: with the header bar's own 6 and the wordmark's 4, the wordmark 20 in, the profile
    picture 20 from the right (Gutter). */
 headerbar.tab-top { padding-left: 10px; padding-right: 14px; }
 /* TabTitle: headlineSmall, semibold. */
-.tab-title { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; margin: 14px 20px 10px 20px; }
+.tab-title { font-size: 18pt; font-weight: 600; letter-spacing: -0.5px; margin: 14px 20px 10px 20px; }
 /* Section labels (CtrlType.Label): the system font, 11, upper case, in the muted tone. */
-.ctrl-label { font-size: 11px; font-weight: 400; letter-spacing: 0; color: var(--ctrl-muted); }
+.ctrl-label { font-size: 8.25pt; font-weight: 400; letter-spacing: 0; color: var(--ctrl-muted); }
 /* Settings groups (Ui.kt Group): the label and footer 16 in from the card's edge. */
 .group-title { margin: 18px 36px 8px 36px; }
 .group-footer { margin: 8px 34px 0 34px; font-size: 0.85em; color: var(--ctrl-muted); }
 .group-body { margin: 0 20px; }
 /* CtrlType.Mono: since "System fonts only" the system font at 12 (only logs and codes stay monospace). */
-.mono { font-size: 12px; }
+.mono { font-size: 9pt; }
 .numeric { font-feature-settings: "tnum"; }
 .poster { border-radius: 14px; background: var(--ctrl-raised); }
 .poster-small { border-radius: 10px; background: var(--ctrl-raised); }
@@ -100,7 +100,7 @@ image.hero { min-width: 72px; min-height: 72px; padding: 0; border-radius: 24px;
 .ctrl-card { padding: 16px; border-radius: 28px; background: var(--card-bg-color); border: none; }
 .stat-value { font-size: 1.5em; font-weight: 700; }
 /* CtrlType.BigNumber: 64, bold, tight. */
-.big-number { font-size: 64px; font-weight: 700; letter-spacing: -3.2px; }
+.big-number { font-size: 48pt; font-weight: 700; letter-spacing: -3.2px; }
 .server-chips button, .filter-chips button { border-radius: 999px; padding: 4px 12px; min-height: 0; }
 .server-chips button:checked, .filter-chips button:checked { background: var(--ctrl-strong); color: var(--ctrl-on-strong); }
 .square-button { min-width: 44px; min-height: 44px; border-radius: 14px; background: var(--card-bg-color); border: 1px solid var(--ctrl-border); padding: 0; }
@@ -119,7 +119,7 @@ image.hero { min-width: 72px; min-height: 72px; padding: 0; border-radius: 24px;
 .pin-key { min-width: 72px; min-height: 60px; border-radius: 999px; font-size: 1.5em; font-weight: 600; }
 .lock-brand { font-size: 0.75em; letter-spacing: 0.15em; color: var(--ctrl-muted); }
 /* The easter egg's bubble (EasterEgg.kt): primary container, fully round, 16 semibold. */
-.egg { padding: 12px 20px; border-radius: 999px; background: var(--ctrl-tab-fill); color: var(--ctrl-tab-ink); font-weight: 600; font-size: 16px; }
+.egg { padding: 12px 20px; border-radius: 999px; background: var(--ctrl-tab-fill); color: var(--ctrl-tab-ink); font-weight: 600; font-size: 12pt; }
 .confetti { font-size: 1.6em; }
 .log-error { color: var(--error-color); }
 .log-warn { color: var(--ctrl-warning); }
@@ -143,17 +143,17 @@ button.avatar-button { padding: 0; }
 /* Feeds: a 20 gutter, cards of the surface tone (28) */
 .feed-header { margin: 4px 14px 6px 6px; }
 .feed-list { margin: 0 12px; }
-button.sort-button { min-height: 36px; padding: 0 10px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+button.sort-button { min-height: 36px; padding: 0 10px; border-radius: 999px; font-weight: 600; font-size: 9.75pt; }
 .post-card { padding: 14px 16px 8px 16px; border-radius: 28px; background: var(--card-bg-color); }
 .post-card.read .post-title { color: var(--ctrl-muted); }
 .list-card { padding: 12px 16px; border-radius: 22px; background: var(--card-bg-color); }
 .byline { min-height: 26px; }
-.byline button.link-button { padding: 0 2px; min-height: 24px; font-size: 13px; font-weight: 600; color: var(--window-fg-color); }
+.byline button.link-button { padding: 0 2px; min-height: 24px; font-size: 9.75pt; font-weight: 600; color: var(--window-fg-color); }
 .byline button.byline-user { font-weight: 400; color: var(--ctrl-muted); }
 button.more-button { min-width: 32px; min-height: 32px; color: var(--ctrl-muted); }
-.post-title { font-weight: 600; font-size: 16px; }
-.post-title-big { font-weight: 700; font-size: 20px; letter-spacing: -0.3px; }
-.post-excerpt { color: var(--ctrl-muted); font-size: 14px; }
+.post-title { font-weight: 600; font-size: 12pt; }
+.post-title-big { font-weight: 700; font-size: 15pt; letter-spacing: -0.3px; }
+.post-excerpt { color: var(--ctrl-muted); font-size: 10.5pt; }
 .chip-nsfw { background: var(--ctrl-error-container); color: var(--ctrl-on-error-container); }
 .chip-spoiler { background: var(--window-fg-color); color: var(--window-bg-color); }
 .chip-flair { background: var(--ctrl-tab-fill); color: var(--ctrl-tab-ink); font-weight: 600; }
@@ -165,7 +165,7 @@ button.media-button { padding: 0; margin: 0; background: none; box-shadow: none;
 .gallery { border-radius: 18px; }
 .blurred { filter: blur(28px); }
 button.cover { background: alpha(#000000, 0.35); color: #FFFFFF; border-radius: 18px; }
-.cover-label { font-weight: 700; font-size: 15px; }
+.cover-label { font-weight: 700; font-size: 11.25pt; }
 .link-card { border-radius: 18px; background: var(--ctrl-raised); }
 .link-card > aspectframe { border-radius: 18px 18px 0 0; }
 .link-row { padding: 10px 14px; }
@@ -174,13 +174,13 @@ button.cover { background: alpha(#000000, 0.35); color: #FFFFFF; border-radius: 
 .post-actions { margin-top: 2px; }
 .vote-pill { border-radius: 999px; background: var(--ctrl-raised); padding: 0 2px; }
 .vote-pill button { min-width: 36px; min-height: 36px; padding: 0; border-radius: 999px; }
-.vote-score { font-weight: 700; font-size: 13px; min-width: 26px; }
+.vote-score { font-weight: 700; font-size: 9.75pt; min-width: 26px; }
 .vote-pill.voted-up { background: var(--ctrl-tab-fill); }
 .vote-pill.voted-up .vote-up, .vote-pill.voted-up .vote-score { color: var(--ctrl-accent-text); }
 .vote-pill.voted-down .vote-down, .vote-pill.voted-down .vote-score { color: #8EA2FF; }
-button.action-button { min-height: 36px; border-radius: 999px; padding: 0 10px; font-weight: 600; font-size: 13px; }
+button.action-button { min-height: 36px; border-radius: 999px; padding: 0 10px; font-weight: 600; font-size: 9.75pt; }
 button.action-button.accent { color: var(--ctrl-accent-text); }
-.comment-on { font-weight: 600; font-size: 14px; }
+.comment-on { font-weight: 600; font-size: 10.5pt; }
 
 /* A post's page */
 .post-full { margin: 6px 20px 0 20px; }
@@ -197,7 +197,7 @@ button.add-comment { min-height: 48px; border-radius: 999px; background: var(--c
 .comment.depth-4 { border-left-color: #C27BA0; }
 .comment.depth-5 { border-left-color: #8E7CC3; }
 .comment-head { min-height: 26px; }
-.comment-author { font-weight: 600; font-size: 13px; }
+.comment-author { font-weight: 600; font-size: 9.75pt; }
 .comment-author.op { color: var(--ctrl-accent-text); }
 .comment-author.mod { color: var(--ctrl-ok); }
 .comment-actions button { min-height: 32px; }
@@ -209,38 +209,38 @@ button.more-comments { color: var(--ctrl-accent-text); font-weight: 600; min-hei
 .reply { padding: 8px 12px; border-radius: 16px; background: var(--ctrl-raised); }
 
 /* Reddit text */
-.md { font-size: 15px; }
+.md { font-size: 11.25pt; }
 .md-p { line-height: 1.35; }
-.md-h1 { font-size: 19px; font-weight: 700; }
-.md-h3 { font-size: 16px; font-weight: 700; }
+.md-h1 { font-size: 14.25pt; font-weight: 700; }
+.md-h3 { font-size: 12pt; font-weight: 700; }
 .md-quote { padding: 2px 0 2px 12px; border-left: 3px solid var(--ctrl-border); color: var(--ctrl-muted); }
 .md-bullet { color: var(--ctrl-muted); min-width: 16px; }
 .md-code-box { border-radius: 14px; background: var(--ctrl-raised); }
-.md-code { font-family: monospace; font-size: 13px; padding: 10px 12px; }
+.md-code { font-family: monospace; font-size: 9.75pt; padding: 10px 12px; }
 .md-table { padding: 8px 4px; }
 .md-image { border-radius: 14px; }
 
 /* Communities and profiles */
 .sub-header { margin: 6px 20px 4px 20px; }
 .sub-title-row { margin-top: 6px; }
-.sub-desc { font-size: 14px; }
+.sub-desc { font-size: 10.5pt; }
 .sub-error { margin: 12px 20px; }
 button.join-button { min-height: 38px; border-radius: 999px; padding: 0 18px; font-weight: 700; }
-.tab-badge { min-width: 16px; min-height: 16px; padding: 0 4px; border-radius: 999px; background: var(--accent-bg-color); color: var(--accent-fg-color); font-size: 10px; font-weight: 700; margin: -6px -10px 0 0; }
+.tab-badge { min-width: 16px; min-height: 16px; padding: 0 4px; border-radius: 999px; background: var(--accent-bg-color); color: var(--accent-fg-color); font-size: 7.5pt; font-weight: 700; margin: -6px -10px 0 0; }
 
 /* Writing */
 .compose { margin: 8px 20px 20px 20px; }
 .editor-box { border-radius: 18px; background: var(--card-bg-color); }
-textview.editor, textview.editor > text { background: transparent; font-size: 15px; }
+textview.editor, textview.editor > text { background: transparent; font-size: 11.25pt; }
 .md-toolbar button { min-width: 40px; min-height: 40px; }
 button.pill-button { min-height: 40px; border-radius: 999px; padding: 0 16px; font-weight: 600; }
 button.community-picker { min-height: 48px; border-radius: 999px; padding: 0 16px; font-weight: 600; background: var(--card-bg-color); }
-entry.title-entry { min-height: 48px; font-size: 17px; font-weight: 600; }
+entry.title-entry { min-height: 48px; font-size: 12.75pt; font-weight: 600; }
 
 /* Setup */
 .setup-step { padding: 2px 0; }
 .step-number { min-width: 28px; min-height: 28px; border-radius: 999px; background: var(--ctrl-tab-fill); color: var(--ctrl-tab-ink); font-weight: 700; }
-.uri { font-size: 13px; padding: 8px 10px; border-radius: 12px; background: var(--ctrl-raised); }
+.uri { font-size: 9.75pt; padding: 8px 10px; border-radius: 12px; background: var(--ctrl-raised); }
 .setup-note { margin: 18px 28px 0 28px; }
 .hero-sub { color: var(--ctrl-muted); }
 
@@ -252,7 +252,7 @@ button.viewer-button { min-width: 44px; min-height: 44px; background: alpha(#000
 .video { border-radius: 18px; background: #000000; color: #FFFFFF; }
 .video-poster { background: #000000; }
 button.video-big-play { min-width: 64px; min-height: 64px; background: alpha(#000000, 0.55); color: #FFFFFF; -gtk-icon-size: 30px; }
-.video-badge { padding: 2px 8px; border-radius: 999px; background: alpha(#000000, 0.7); color: #FFFFFF; font-weight: 700; font-size: 12px; }
+.video-badge { padding: 2px 8px; border-radius: 999px; background: alpha(#000000, 0.7); color: #FFFFFF; font-weight: 700; font-size: 9pt; }
 .video-controls { padding: 4px 8px; background: linear-gradient(to bottom, transparent, alpha(#000000, 0.75)); color: #FFFFFF; }
 .video-controls button { color: #FFFFFF; min-width: 36px; min-height: 36px; }
 .video-controls scale trough { min-height: 4px; background: alpha(#FFFFFF, 0.3); }

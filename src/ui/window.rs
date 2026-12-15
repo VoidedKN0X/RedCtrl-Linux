@@ -63,6 +63,7 @@ impl Window {
             }
         });
         win.connect_visible_notify(|w| crate::set_foreground(w.is_visible()));
+        crate::ui::release::watch(&win, &nav);
         let this = Self(Rc::new(Inner { win, nav, toasts, overlay, tabs: RefCell::new(None), started: Cell::new(false) }));
         CURRENT.with(|c| c.replace(Some(this.clone())));
         // Videos stop when their page goes.
@@ -121,6 +122,16 @@ impl Window {
     /// when the app lock is on and closed.
     pub fn start(&self) {
         self.0.started.set(true);
+        // Long runs and large text (REDCTRL_TEST_SOAK, REDCTRL_TEST_FONT / CTRL_FONT_SCALE).
+        #[cfg(feature = "testhooks")]
+        {
+            let mut steps: Vec<crate::ui::soak::Step> = vec![];
+            for t in ["home", "post/p1", "communities", "r/gtkdev", "inbox", "post/p2", "you", "r/pinephones", "settings", "post/p3", "saved", "u/alex_test", "history", "search/gtk", "post/p7", "submit", "r/gtkdev/about", "compose", "filters", "image/http://127.0.0.1:47967/img/mountain.png"] {
+                let w = self.clone();
+                steps.push((t, Rc::new(move || crate::ui::open_target(&w, t))));
+            }
+            crate::ui::soak::start(&self.0.win, "REDCTRL_TEST_SOAK", "REDCTRL_TEST_FONT", steps);
+        }
         if crate::data::lock::enabled() && !crate::data::lock::is_open() {
             self.0.nav.replace(&[blank()]);
             crate::ui::lock::lock_screen(self);
@@ -149,5 +160,5 @@ impl Window {
 }
 
 fn blank() -> adw::NavigationPage {
-    adw::NavigationPage::builder().title(crate::APP_NAME).tag("blank").child(&gtk::Box::new(gtk::Orientation::Vertical, 0)).build()
+    adw::NavigationPage::builder().title(crate::APP_NAME).child(&gtk::Box::new(gtk::Orientation::Vertical, 0)).build()
 }

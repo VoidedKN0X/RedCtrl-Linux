@@ -61,7 +61,7 @@ pub fn update(f: impl FnOnce(&mut History)) {
     let _ = std::fs::create_dir_all(data_dir());
     if let Ok(j) = serde_json::to_vec(&h) {
         let tmp = path().with_extension("json.tmp");
-        if std::fs::write(&tmp, j).is_ok() {
+        if crate::data::write_private(&tmp, &j).is_ok() {
             let _ = std::fs::rename(&tmp, path());
         }
     }

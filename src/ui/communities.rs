@@ -181,7 +181,6 @@ pub fn open_multi(win: &Window, path: &str, name: &str) {
         });
     });
     let (page, _) = widgets::page(name, &view.root);
-    page.set_tag(Some("multi"));
     win.push(&page);
 }
 

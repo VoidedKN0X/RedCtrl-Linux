@@ -89,7 +89,6 @@ fn page(win: &Window, title: &str, top: Option<gtk::Widget>, initial: &str, send
     body.append(&ed);
     let clamp = adw::Clamp::builder().maximum_size(720).child(&body).vexpand(true).build();
     let (page, header) = widgets::page(title, &clamp);
-    page.set_tag(Some("compose"));
     let sendb = gtk::Button::builder().label(send_label).css_classes(["suggested-action", "pill-button"]).valign(gtk::Align::Center).build();
     header.pack_end(&sendb);
     let send = Rc::new(send);

@@ -54,5 +54,5 @@ pub fn points(n: i64) -> String {
 
 /// A date like "14 Dec 2026" in the phone's language.
 pub fn date(at: i64) -> String {
-    gtk::glib::DateTime::from_unix_local(at).ok().and_then(|d| d.format("%e %b %Y").ok()).map(|s| s.trim().to_string()).unwrap_or_default()
+    gtk::glib::DateTime::from_unix_local(at).ok().map(|d| crate::i18n::format_date(&d, "%e %b %Y")).map(|s| s.trim().to_string()).unwrap_or_default()
 }

@@ -46,7 +46,7 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     steps.append(&step(1, &esc(t("Open reddit.com/prefs/apps in your browser and sign in there."))));
     let w = win.clone();
     let open_b = gtk::Button::builder().css_classes(["pill-button"]).halign(gtk::Align::Start).margin_start(40).build();
-    open_b.set_child(Some(&adw::ButtonContent::builder().icon_name("web-browser-symbolic").label(t("Open reddit.com/prefs/apps")).build()));
+    open_b.set_child(Some(&adw::ButtonContent::builder().icon_name("web-browser-symbolic").label(t("Open reddit.com/prefs/apps")).can_shrink(true).build()));
     open_b.connect_clicked(move |_| widgets::open_url(&w, APPS_URL));
     steps.append(&open_b);
     steps.append(&step(2, &esc(t("At the bottom, tap \"create another app…\" (or \"are you a developer? create an app…\"). If Reddit asks, accept its Developer Terms."))));
@@ -112,7 +112,6 @@ pub fn page(win: &Window) -> adw::NavigationPage {
     body.append(&browse);
     body.append(&widgets::text(t("Not affiliated with Reddit Inc. Reddit is a trademark of Reddit Inc."), &["dim-label", "caption", "setup-note"]));
     let (page, _) = widgets::page(t("Set up"), &widgets::scroll(&body));
-    page.set_tag(Some("setup"));
     page
 }
 
@@ -141,7 +140,7 @@ pub fn sign_in(win: &Window) {
     let w = win.clone();
     let u2 = url.clone();
     let again = gtk::Button::builder().css_classes(["pill-button"]).halign(gtk::Align::Start).margin_start(20).margin_top(12).build();
-    again.set_child(Some(&adw::ButtonContent::builder().icon_name("web-browser-symbolic").label(t("Open the page again")).build()));
+    again.set_child(Some(&adw::ButtonContent::builder().icon_name("web-browser-symbolic").label(t("Open the page again")).can_shrink(true).build()));
     again.connect_clicked(move |_| open_in_browser(&w, &u2));
     body.append(&again);
     let g = Group::new(Some(t("Didn't come back?"))).with_footer(t("If your browser shows an error page after \"Allow\", copy its whole address and paste it here."));
@@ -149,7 +148,6 @@ pub fn sign_in(win: &Window) {
     g.add(&paste);
     body.append(&g.root);
     let (page, _) = widgets::page(t("Sign in"), &widgets::scroll(&body));
-    page.set_tag(Some("signin"));
     let (cancel_tx, cancel_rx) = tokio::sync::oneshot::channel::<()>();
     let cancel = Rc::new(RefCell::new(Some(cancel_tx)));
     let c2 = cancel.clone();

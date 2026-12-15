@@ -367,7 +367,7 @@ pub fn fullscreen(win: &Window, video: &Video, at_ms: i64) {
     w.set_vexpand(true);
     w.set_valign(gtk::Align::Center);
     b.append(&w);
-    let page = adw::NavigationPage::builder().title(t("Video")).tag("video").child(&b).build();
+    let page = adw::NavigationPage::builder().title(t("Video")).child(&b).build();
     let keep = p.clone();
     page.connect_hidden(move |_| keep.stop());
     let win2 = win.clone();

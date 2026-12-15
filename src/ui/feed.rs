@@ -336,7 +336,8 @@ pub fn sort_button(sort: &Sort) -> gtk::Button {
 
 pub fn set_sort_label(b: &gtk::Button, sort: &Sort) {
     let text = if sort.by == "top" || sort.by == "controversial" { format!("{} · {}", sort_name(&sort.by), time_name(&sort.t)) } else { sort_name(&sort.by).to_string() };
-    let c = adw::ButtonContent::builder().icon_name(sort_icon(&sort.by)).label(text).build();
+    // Shortens (…) rather than push the row past the screen with large text or a long translation.
+    let c = adw::ButtonContent::builder().icon_name(sort_icon(&sort.by)).label(text).can_shrink(true).build();
     b.set_child(Some(&c));
 }
 

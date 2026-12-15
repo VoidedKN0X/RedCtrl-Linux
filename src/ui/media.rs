@@ -83,6 +83,16 @@ pub fn gallery(win: &Window, images: &[Image]) -> gtk::Widget {
     let count = gtk::Label::builder().label(format!("1 / {}", images.len())).css_classes(["video-badge"]).halign(gtk::Align::End).valign(gtk::Align::Start).margin_top(10).margin_end(10).build();
     o.add_overlay(&count);
     let dots = adw::CarouselIndicatorDots::builder().carousel(&car).halign(gtk::Align::Center).valign(gtk::Align::End).build();
+    // The dots follow the carousel through handlers on it: let go of them while the carousel still
+    // has its handlers when a closed page is released (no GLib warnings about missing handlers).
+    {
+        let dots = dots.downgrade();
+        crate::ui::release::on_close(&car, move || {
+            if let Some(d) = dots.upgrade() {
+                d.set_carousel(None::<&adw::Carousel>);
+            }
+        });
+    }
     o.add_overlay(&dots);
     let n = images.len();
     car.connect_page_changed(move |_, i| count.set_label(&format!("{} / {n}", i + 1)));
@@ -165,7 +175,7 @@ pub fn view_images(win: &Window, images: Vec<Image>, start: usize) {
             z.reset();
         }
     });
-    let page = adw::NavigationPage::builder().title(t("Picture")).tag("viewer").child(&root).build();
+    let page = adw::NavigationPage::builder().title(t("Picture")).child(&root).build();
     let w = win.clone();
     close.connect_clicked(move |_| w.pop());
     let current = {

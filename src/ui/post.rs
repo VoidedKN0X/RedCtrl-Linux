@@ -31,7 +31,6 @@ fn show(win: &Window, id: &str, known: Option<Post>, focus: Option<String>, cont
     let body = widgets::column();
     body.add_css_class("post-page");
     let (page, header) = widgets::page(&known.as_ref().map(|p| format!("r/{}", p.subreddit)).unwrap_or_default(), &widgets::scroll(&body));
-    page.set_tag(Some("post"));
     let sort = Rc::new(RefCell::new(crate::data::prefs::load().comment_sort));
     let sort_b = gtk::Button::builder().icon_name("view-sort-descending-symbolic").tooltip_text(t("Sort comments")).css_classes(["square-button"]).valign(gtk::Align::Center).build();
     let menu_b = gtk::Button::builder().icon_name("view-more-symbolic").tooltip_text(t("More")).css_classes(["square-button"]).valign(gtk::Align::Center).build();
@@ -141,6 +140,10 @@ fn show(win: &Window, id: &str, known: Option<Post>, focus: Option<String>, cont
         })
     };
     load.replace(Some(loader.clone()));
+    // The loader holds itself (through `load`, for Retry): let go of it when the page closes.
+    crate::ui::release::on_close(&page, move || {
+        load.take();
+    });
     let focus_now = Rc::new(RefCell::new(focus.clone()));
     loader(focus.clone());
     let (l, fnow) = (loader.clone(), focus_now.clone());
@@ -207,7 +210,7 @@ fn fill_post(win: &Window, b: &gtk::Box, p: &Post, on_reply: Rc<dyn Fn()>) {
     b.append(&postcard::actions(win, p, None));
     if !p.locked && !p.archived {
         let reply = gtk::Button::builder().css_classes(["add-comment"]).build();
-        reply.set_child(Some(&adw::ButtonContent::builder().icon_name("app-comment-symbolic").label(t("Add a comment")).build()));
+        reply.set_child(Some(&adw::ButtonContent::builder().icon_name("app-comment-symbolic").label(t("Add a comment")).can_shrink(true).build()));
         reply.connect_clicked(move |_| on_reply());
         b.append(&reply);
     } else {

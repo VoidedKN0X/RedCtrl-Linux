@@ -62,7 +62,7 @@ pub async fn texture(url: String) -> Option<gdk::Texture> {
         }
         let b = r.bytes().await.ok()?.to_vec();
         let _ = std::fs::create_dir_all(cache_dir());
-        let _ = std::fs::write(&file, &b);
+        let _ = crate::data::write_private(&file, &b);
         decode(b)
     })
     .await?;

@@ -163,7 +163,6 @@ pub fn open(win: &Window, query: Option<&str>, within: Option<&str>) {
     });
     let (page, hb) = widgets::page("", &stack);
     page.set_title(t("Search"));
-    page.set_tag(Some("search"));
     hb.set_title_widget(Some(&entry));
     if query.is_some_and(|q| !q.is_empty()) {
         stack.set_visible_child_name("results");

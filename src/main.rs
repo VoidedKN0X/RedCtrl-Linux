@@ -110,6 +110,8 @@ fn main() -> gtk::glib::ExitCode {
             gtk::IconTheme::for_display(&display).add_resource_path(&format!("{RESOURCE_BASE}/icons"));
         }
         theme::init(RESOURCE_BASE, &theme, p.wallpaper_colour, p.reduce_transparency);
+        #[cfg(feature = "testhooks")]
+        ui::soak::font("REDCTRL_TEST_FONT");
         let quit = gio::SimpleAction::new("quit", None);
         let a = app.clone();
         quit.connect_activate(move |_, _| a.quit());
@@ -218,6 +220,13 @@ fn activate(app: &adw::Application, show: bool) {
     if show {
         win.start();
         win.present();
+    }
+    // REDCTRL_TEST_CLOSE=<s>: closes the window after <s> seconds, as the close button would.
+    if let Some(secs) = env("TEST_CLOSE").and_then(|v| v.parse::<u32>().ok()) {
+        let w = win.widget().clone();
+        gtk::glib::timeout_add_seconds_local_once(secs, move || {
+            w.close();
+        });
     }
     data::defaults::migrate();
     let a = app.clone();

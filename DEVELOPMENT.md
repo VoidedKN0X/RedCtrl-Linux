@@ -33,3 +33,5 @@ secrets in memory, `REDCTRL_NO_BROWSER=1` lets the sign-in follow the mock's red
 (with `REDCTRL_TEST=1`) removes the test instance's keyring items.
 
 Blur (blurbar.rs, shared by every Ctrl app) in test builds: `REDCTRL_TEST_FRAMES=<s>[,<s>]` scrolls the biggest list under the floating bar and prints frame times; `CTRL_BLUR=0` (no blur), `CTRL_BLUR_RADIUS=<dp>`, `CTRL_BLUR_DOWNSCALE=<n>`.
+
+`REDCTRL_TEST_SOAK=<s>` steps through the screens every <s> seconds for long runs (memory, threads, file descriptors; `REDCTRL_TEST_SOAK_ONLY=a,b` for some of them) and `CTRL_TEST_RELEASE=1` reports whether each closed screen was freed (shared `src/ui/soak.rs` and `src/ui/release.rs`). `REDCTRL_TEST_FONT=1.25` (or `CTRL_FONT_SCALE=1.25`) makes the text as large as the phone's 1.25 text size and reports what sticks out of the window. `REDCTRL_TEST_AUTOSTART=1` lets a test instance write its autostart entry (temporary HOME only) and `REDCTRL_TEST_CLOSE=<s>` closes the window after <s> seconds, for checking "Run in the background" both ways.

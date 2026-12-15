@@ -113,13 +113,14 @@ pub fn byline(win: &Window, p: &Post, ctx: Ctx) -> gtk::Box {
     row.add_css_class("byline");
     if !ctx.in_subreddit {
         row.append(&crate::ui::images::avatar(p.subreddit_icon.as_deref(), &p.subreddit, 22));
-        let sub = gtk::Button::builder().label(format!("r/{}", p.subreddit)).css_classes(["flat", "link-button", "byline-sub"]).build();
+        // Long names shorten (…) instead of widening the card past the screen.
+        let sub = gtk::Button::builder().child(&gtk::Label::builder().label(format!("r/{}", p.subreddit)).ellipsize(gtk::pango::EllipsizeMode::End).build()).css_classes(["flat", "link-button", "byline-sub"]).build();
         let (w, s) = (win.clone(), p.subreddit.clone());
         sub.connect_clicked(move |_| crate::ui::subreddit::open(&w, &s, None));
         row.append(&sub);
     }
     if !ctx.on_profile {
-        let a = gtk::Button::builder().label(format!("u/{}", p.author)).css_classes(["flat", "link-button", "byline-user"]).build();
+        let a = gtk::Button::builder().child(&gtk::Label::builder().label(format!("u/{}", p.author)).ellipsize(gtk::pango::EllipsizeMode::End).build()).css_classes(["flat", "link-button", "byline-user"]).build();
         let (w, u) = (win.clone(), p.author.clone());
         a.set_sensitive(p.author != "[deleted]");
         a.connect_clicked(move |_| crate::ui::user::open(&w, &u));

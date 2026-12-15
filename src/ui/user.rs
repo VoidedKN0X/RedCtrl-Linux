@@ -64,7 +64,6 @@ pub fn open(win: &Window, name: &str) {
         });
     });
     let (page, hb) = widgets::page(&format!("u/{name}"), &view.root);
-    page.set_tag(Some("user"));
     let more = gtk::Button::builder().icon_name("view-more-symbolic").tooltip_text(t("More")).css_classes(["square-button"]).valign(gtk::Align::Center).build();
     hb.pack_end(&more);
     let (w, n) = (win.clone(), name.clone());

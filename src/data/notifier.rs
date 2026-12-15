@@ -32,8 +32,8 @@ fn autostart_path() -> std::path::PathBuf {
 }
 
 fn set_autostart(on: bool) {
-    // A test instance never touches the autostart folder.
-    if crate::test_mode() {
+    // A test instance never touches the autostart folder (only with REDCTRL_TEST_AUTOSTART and a temporary HOME).
+    if crate::test_mode() && crate::env("TEST_AUTOSTART").is_none() {
         return;
     }
     let p = autostart_path();

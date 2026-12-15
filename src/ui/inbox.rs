@@ -167,11 +167,11 @@ pub fn tab(win: &Window) -> gtk::Widget {
     actions.set_margin_start(20);
     actions.set_margin_end(20);
     let new_b = gtk::Button::builder().css_classes(["pill-button"]).build();
-    new_b.set_child(Some(&adw::ButtonContent::builder().icon_name("mail-message-new-symbolic").label(t("New message")).build()));
+    new_b.set_child(Some(&adw::ButtonContent::builder().icon_name("mail-message-new-symbolic").label(t("New message")).can_shrink(true).build()));
     let w = win.clone();
     new_b.connect_clicked(move |_| crate::ui::compose::message(&w, None));
     let all_b = gtk::Button::builder().css_classes(["flat"]).build();
-    all_b.set_child(Some(&adw::ButtonContent::builder().icon_name("mail-read-symbolic").label(t("Mark all read")).build()));
+    all_b.set_child(Some(&adw::ButtonContent::builder().icon_name("mail-read-symbolic").label(t("Mark all read")).can_shrink(true).build()));
     let (w, l) = (win.clone(), loader.clone());
     all_b.connect_clicked(move |_| {
         let l = l.clone();
@@ -266,7 +266,7 @@ fn item(win: &Window, m: &Message, sent: bool) -> gtk::Widget {
     let acts = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     if !sent {
         let reply = gtk::Button::builder().css_classes(["flat", "action-button"]).build();
-        reply.set_child(Some(&adw::ButtonContent::builder().icon_name("mail-reply-sender-symbolic").label(t("Reply")).build()));
+        reply.set_child(Some(&adw::ButtonContent::builder().icon_name("mail-reply-sender-symbolic").label(t("Reply")).can_shrink(true).build()));
         let (w, name, bb) = (win.clone(), m.name.clone(), b.clone());
         reply.connect_clicked(move |_| {
             let bb = bb.clone();
@@ -279,7 +279,7 @@ fn item(win: &Window, m: &Message, sent: bool) -> gtk::Widget {
     }
     if m.was_comment && !m.context.is_empty() {
         let ctx = gtk::Button::builder().css_classes(["flat", "action-button"]).build();
-        ctx.set_child(Some(&adw::ButtonContent::builder().icon_name("go-jump-symbolic").label(t("Context")).build()));
+        ctx.set_child(Some(&adw::ButtonContent::builder().icon_name("go-jump-symbolic").label(t("Context")).can_shrink(true).build()));
         let (w, c) = (win.clone(), m.context.clone());
         ctx.connect_clicked(move |_| crate::ui::open_link(&w, &format!("https://www.reddit.com{c}")));
         acts.append(&ctx);

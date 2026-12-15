@@ -90,7 +90,8 @@ fn header(win: &Window, s: &Subreddit) -> gtk::Box {
         meta.push_str(" · ");
         meta.push_str(&f("{a0} online", &[("a0", &crate::ui::fmt::compact(s.active))]));
     }
-    col.append(&gtk::Label::builder().label(meta).xalign(0.0).css_classes(["dim-label", "caption"]).build());
+    col.append(&gtk::Label::builder().label(meta).xalign(0.0).wrap(true).css_classes(["dim-label", "caption"]).build());
+    col.set_hexpand(true);
     row.append(&col);
     row.append(&join_button(win, &s.name, s.subscribed));
     b.append(&row);
@@ -99,7 +100,7 @@ fn header(win: &Window, s: &Subreddit) -> gtk::Box {
         b.append(&l);
     }
     let about = gtk::Button::builder().css_classes(["flat", "accent"]).halign(gtk::Align::Start).build();
-    about.set_child(Some(&adw::ButtonContent::builder().icon_name("dialog-information-symbolic").label(t("About, rules and flairs")).build()));
+    about.set_child(Some(&adw::ButtonContent::builder().icon_name("dialog-information-symbolic").label(t("About, rules and flairs")).can_shrink(true).build()));
     let (w, n) = (win.clone(), s.name.clone());
     about.connect_clicked(move |_| about_sheet(&w, &n));
     b.append(&about);
@@ -140,7 +141,6 @@ pub fn open(win: &Window, name: &str, sort: Option<&str>) {
         });
     });
     let (page, hb) = widgets::page(&format!("r/{name}"), &view.root);
-    page.set_tag(Some("subreddit"));
     let more = gtk::Button::builder().icon_name("view-more-symbolic").tooltip_text(t("More")).css_classes(["square-button"]).valign(gtk::Align::Center).build();
     let post_b = gtk::Button::builder().icon_name("list-add-symbolic").tooltip_text(t("Create a post")).css_classes(["square-button"]).valign(gtk::Align::Center).build();
     let search_b = gtk::Button::builder().icon_name("system-search-symbolic").tooltip_text(t("Search this community")).css_classes(["square-button"]).valign(gtk::Align::Center).build();
@@ -258,7 +258,6 @@ pub fn about_sheet(win: &Window, name: &str) {
         },
     );
     let (page, _) = widgets::page(&format!("r/{name}"), &loader.stack);
-    page.set_tag(Some("about"));
     win.push(&page);
 }
 

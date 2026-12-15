@@ -26,7 +26,6 @@ pub fn lock_timeouts() -> Vec<(String, String)> {
 pub fn open(win: &Window) {
     let body = widgets::column();
     let (page, _) = widgets::page(t("Settings"), &widgets::scroll(&body));
-    page.set_tag(Some("settings"));
     fill(win, &body);
     let (w, b) = (win.clone(), body.clone());
     let first = std::cell::Cell::new(true);
@@ -374,7 +373,6 @@ pub fn open_filters(win: &Window) {
         let _ = &holder;
         crate::ui::feed::reload_home();
     });
-    page.set_tag(Some("filters"));
     win.push(&page);
 }
 
@@ -405,6 +403,5 @@ pub fn open_blocked(win: &Window) {
         widgets::scroll(&body).upcast()
     });
     let (page, _) = widgets::page(t("Blocked people"), &loader.stack);
-    page.set_tag(Some("blocked"));
     win.push(&page);
 }
