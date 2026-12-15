@@ -136,7 +136,7 @@ fn block(win: &Window, blk: &Block) -> gtk::Widget {
 
 fn inline_image(win: &Window, src: &str) -> gtk::Widget {
     let pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Contain).can_shrink(true).height_request(180).css_classes(["md-image"]).halign(gtk::Align::Start).build();
-    crate::ui::images::load(&pic, src);
+    crate::ui::images::load(&pic, src, crate::ui::images::Fit::of(-1, 180, false));
     let b = gtk::Button::builder().child(&pic).css_classes(["flat", "md-image-button"]).halign(gtk::Align::Start).build();
     let (w, s) = (win.clone(), src.to_string());
     b.connect_clicked(move |_| crate::ui::media::view_images(&w, vec![crate::reddit::models::Image { url: s.clone(), ..Default::default() }], 0));

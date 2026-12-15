@@ -67,7 +67,7 @@ impl FeedView {
         });
         let w = Rc::downgrade(&me);
         scroller.vadjustment().connect_value_changed(move |adj| {
-            if adj.value() + adj.page_size() * 2.5 >= adj.upper() {
+            if adj.value() + adj.page_size() * 4.0 >= adj.upper() {
                 if let Some(me) = w.upgrade() {
                     me.more();
                 }
@@ -86,8 +86,11 @@ impl FeedView {
             self.load.replace(l);
         }
         self.generation.set(self.generation.get() + 1);
+        // The old cards go for good (their buttons' handlers hold them otherwise: every reload kept
+        // the whole previous feed, pictures and all).
         while let Some(c) = self.list.first_child() {
             self.list.remove(&c);
+            crate::ui::release::removed(&c);
         }
         self.after.replace(None);
         self.done.set(false);
@@ -105,6 +108,7 @@ impl FeedView {
     fn set_footer(&self, w: Option<gtk::Widget>) {
         while let Some(c) = self.footer.first_child() {
             self.footer.remove(&c);
+            crate::ui::release::removed(&c);
         }
         if let Some(w) = w {
             self.footer.append(&w);
@@ -131,22 +135,8 @@ impl FeedView {
                 Ok(l) => {
                     me.done.set(l.after.is_none());
                     me.after.replace(l.after.clone());
-                    let mut added = 0;
-                    for item in l.items {
-                        if let Some(w) = me.item(item) {
-                            me.list.append(&w);
-                            added += 1;
-                        }
-                    }
-                    me.shown.set(me.shown.get() + added);
-                    me.set_footer(None);
-                    if me.shown.get() == 0 && me.done.get() {
-                        let (a, b) = me.empty_text.borrow().clone();
-                        me.set_footer(Some(widgets::empty("app-logo-symbolic", &a, if b.is_empty() { None } else { Some(&b) }).upcast()));
-                    } else if added < 5 && !me.done.get() {
-                        // Everything on this page was filtered out: the next one straight away.
-                        me.more();
-                    }
+                    me.loading.set(true);
+                    me.add_gradually(l.items.into(), 0, generation);
                 }
                 Err(e) => {
                     let m2 = me.clone();
@@ -157,21 +147,63 @@ impl FeedView {
         });
     }
 
+    /// Puts a page's items in a few at a time, between frames (a whole page built at once held
+    /// up the screen for a third of a second while it scrolled), then what comes after the page.
+    fn add_gradually(self: &Rc<Self>, items: std::collections::VecDeque<Thing>, added: usize, generation: u32) {
+        let me = self.clone();
+        let items = std::cell::RefCell::new(items);
+        let added = Cell::new(added);
+        gtk::glib::idle_add_local_full(gtk::glib::Priority::DEFAULT_IDLE, move || {
+            if me.generation.get() != generation {
+                return gtk::glib::ControlFlow::Break;
+            }
+            let start = gtk::glib::monotonic_time();
+            while gtk::glib::monotonic_time() - start < 4_000 {
+                let Some(item) = items.borrow_mut().pop_front() else { break };
+                if let Some(w) = me.item(item) {
+                    me.list.append(&w);
+                    added.set(added.get() + 1);
+                }
+            }
+            if !items.borrow().is_empty() {
+                return gtk::glib::ControlFlow::Continue;
+            }
+            me.loading.set(false);
+            let added = added.get();
+            me.shown.set(me.shown.get() + added);
+            me.set_footer(None);
+            if me.shown.get() == 0 && me.done.get() {
+                let (a, b) = me.empty_text.borrow().clone();
+                me.set_footer(Some(widgets::empty("app-logo-symbolic", &a, if b.is_empty() { None } else { Some(&b) }).upcast()));
+            } else if added < 5 && !me.done.get() {
+                // Everything on this page was filtered out: the next one straight away.
+                me.more();
+            } else if !me.done.get() {
+                // Still near the end (a short page, or scrolled on meanwhile): the next one too.
+                let a = me.scroller.vadjustment();
+                if a.value() + a.page_size() * 4.0 >= a.upper() {
+                    me.more();
+                }
+            }
+            gtk::glib::ControlFlow::Break
+        });
+    }
+
     fn item(self: &Rc<Self>, item: Thing) -> Option<gtk::Widget> {
         match item {
             Thing::Post(p) => {
                 if !postcard::keep(&p) {
                     return None;
                 }
-                let holder = Rc::new(RefCell::new(None::<gtk::Widget>));
+                let holder = Rc::new(gtk::glib::WeakRef::<gtk::Widget>::new());
                 let h2 = holder.clone();
                 let gone: Rc<dyn Fn()> = Rc::new(move || {
-                    if let Some(w) = h2.borrow().as_ref() {
+                    if let Some(w) = h2.upgrade() {
                         w.set_visible(false);
                     }
                 });
                 let w = postcard::card(&self.win, &p, self.ctx, gone);
-                holder.replace(Some(w.clone()));
+                holder.set(Some(&w));
                 Some(w)
             }
             Thing::Comment(c) => Some(comment_row(&self.win, &c)),

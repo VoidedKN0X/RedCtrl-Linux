@@ -6,6 +6,8 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
+use gtk::glib;
+use gtk::subclass::prelude::*;
 
 use crate::i18n::{f, t};
 use crate::reddit::models::Image;
@@ -33,8 +35,8 @@ pub fn sized(content: &impl IsA<gtk::Widget>, ratio: f64) -> gtk::Overlay {
 /// A cover over something sensitive: the content blurred with a label; a tap takes it away.
 pub fn cover(content: &impl IsA<gtk::Widget>, label: &str) -> gtk::Overlay {
     let o = gtk::Overlay::new();
-    o.set_child(Some(content));
-    content.add_css_class("blurred");
+    let bin = BlurBin::new(content.as_ref());
+    o.set_child(Some(&bin));
     let b = gtk::Button::builder().css_classes(["cover"]).hexpand(true).vexpand(true).build();
     let inner = gtk::Box::new(gtk::Orientation::Vertical, 6);
     inner.set_valign(gtk::Align::Center);
@@ -43,19 +45,113 @@ pub fn cover(content: &impl IsA<gtk::Widget>, label: &str) -> gtk::Overlay {
     inner.append(&gtk::Label::builder().label(t("Tap to show")).css_classes(["caption"]).build());
     b.set_child(Some(&inner));
     o.add_overlay(&b);
-    let c = content.clone().upcast::<gtk::Widget>();
+    let bin2 = bin.downgrade();
     b.connect_clicked(move |b| {
-        c.remove_css_class("blurred");
+        if let Some(bin) = bin2.upgrade() {
+            bin.unblur();
+        }
         b.set_visible(false);
     });
     o
 }
 
+glib::wrapper! {
+    /// Its child blurred (as CSS `filter: blur(28px)` would), drawn once into a picture and reused
+    /// for every frame after: a blur filter in the feed was worked out anew on every frame while it
+    /// scrolled (60-90 ms frames on the phone). Drawn again only when the child changes or resizes.
+    pub struct BlurBin(ObjectSubclass<imp::BlurBin>) @extends gtk::Widget, @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+impl BlurBin {
+    pub fn new(child: &gtk::Widget) -> Self {
+        let b: Self = glib::Object::new();
+        b.set_overflow(gtk::Overflow::Hidden);
+        child.set_parent(&b);
+        b
+    }
+    pub fn unblur(&self) {
+        let imp = self.imp();
+        imp.sharp.set(true);
+        imp.cache.take();
+        self.queue_draw();
+    }
+}
+
+mod imp {
+    use std::cell::{Cell, RefCell};
+
+    use gtk::subclass::prelude::*;
+    use gtk::{gdk, glib, graphene, gsk, prelude::*};
+
+    /// CSS blur(28px) is a standard deviation of 28; GSK's radius is twice that.
+    const RADIUS: f32 = 56.0;
+
+    #[derive(Default)]
+    pub struct BlurBin {
+        pub sharp: Cell<bool>,
+        /// The child's drawing it was made from, its size, the blurred picture.
+        pub cache: RefCell<Option<(gsk::RenderNode, i32, i32, gdk::Texture)>>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for BlurBin {
+        const NAME: &'static str = "RedCtrlBlurBin";
+        type Type = super::BlurBin;
+        type ParentType = gtk::Widget;
+        fn class_init(klass: &mut Self::Class) {
+            klass.set_layout_manager_type::<gtk::BinLayout>();
+        }
+    }
+
+    impl ObjectImpl for BlurBin {
+        fn dispose(&self) {
+            self.cache.take();
+            while let Some(c) = self.obj().first_child() {
+                c.unparent();
+            }
+        }
+    }
+
+    impl WidgetImpl for BlurBin {
+        fn snapshot(&self, s: &gtk::Snapshot) {
+            let obj = self.obj();
+            let Some(child) = obj.first_child() else { return };
+            if self.sharp.get() {
+                obj.snapshot_child(&child, s);
+                return;
+            }
+            let (w, h) = (obj.width(), obj.height());
+            let inner = gtk::Snapshot::new();
+            obj.snapshot_child(&child, &inner);
+            let Some(node) = inner.to_node() else { return };
+            let bounds = graphene::Rect::new(0.0, 0.0, w as f32, h as f32);
+            // The same drawing as last time (GTK hands back the child's kept drawing while it
+            // hasn't changed): the same picture.
+            if let Some((n, cw, ch, tex)) = self.cache.borrow().as_ref()
+                && (n.as_ptr(), *cw, *ch) == (node.as_ptr(), w, h)
+            {
+                s.append_texture(tex, &bounds);
+                return;
+            }
+            let blurred = gsk::BlurNode::new(node.clone(), RADIUS);
+            match obj.native().and_then(|n| n.renderer()) {
+                Some(r) if w > 0 && h > 0 => {
+                    let tex = r.render_texture(&blurred, Some(&bounds));
+                    s.append_texture(&tex, &bounds);
+                    self.cache.replace(Some((node, w, h, tex)));
+                }
+                _ => s.append_node(&blurred),
+            }
+        }
+    }
+}
+
 /// One picture in a post, as wide as the card, in its own proportions (very tall ones cut).
 pub fn picture(win: &Window, img: &Image, all: Vec<Image>, index: usize) -> gtk::Widget {
     let pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Cover).hexpand(true).build();
-    crate::ui::images::load(&pic, &img.for_width(wanted_width()));
-    let frame = sized(&pic, img.aspect().clamp(0.75, 2.4));
+    let ratio = img.aspect().clamp(0.75, 2.4);
+    crate::ui::images::load(&pic, &img.for_width(wanted_width()), crate::ui::images::Fit::content(ratio, true));
+    let frame = sized(&pic, ratio);
     frame.add_css_class("post-media");
     let b = gtk::Button::builder().child(&frame).css_classes(["flat", "media-button"]).build();
     let w = win.clone();
@@ -69,7 +165,7 @@ pub fn gallery(win: &Window, images: &[Image]) -> gtk::Widget {
     let ratio = images.iter().map(|i| i.aspect()).fold(f64::MAX, f64::min).clamp(0.75, 2.4);
     for (i, img) in images.iter().enumerate() {
         let pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Contain).hexpand(true).vexpand(true).build();
-        crate::ui::images::load(&pic, &img.for_width(wanted_width()));
+        crate::ui::images::load(&pic, &img.for_width(wanted_width()), crate::ui::images::Fit::content(ratio, false));
         let b = gtk::Button::builder().child(&pic).css_classes(["flat", "media-button"]).hexpand(true).build();
         let (w, all) = (win.clone(), images.to_vec());
         b.connect_clicked(move |_| view_images(&w, all.clone(), i));

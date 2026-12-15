@@ -157,7 +157,7 @@ pub fn comment(win: &Window, th: &Thread, c: Comment, depth: i32) -> gtk::Widget
         let imgs = c.images.clone();
         for (i, im) in c.images.iter().enumerate() {
             let pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Contain).height_request(160).halign(gtk::Align::Start).build();
-            crate::ui::images::load(&pic, &im.for_width(480));
+            crate::ui::images::load(&pic, &im.for_width(480), crate::ui::images::Fit::of(-1, 160, false));
             let b = gtk::Button::builder().child(&pic).css_classes(["flat", "media-button"]).halign(gtk::Align::Start).build();
             let (w, all) = (win.clone(), imgs.clone());
             b.connect_clicked(move |_| crate::ui::media::view_images(&w, all.clone(), i));

@@ -65,7 +65,7 @@ impl Player {
         poster_o.set_child(Some(&ph));
         if let Some(u) = poster {
             let pp = gtk::Picture::builder().content_fit(gtk::ContentFit::Contain).hexpand(true).vexpand(true).build();
-            crate::ui::images::load(&pp, u);
+            crate::ui::images::load(&pp, u, crate::ui::images::Fit::content(aspect.clamp(0.56, 2.4), false));
             poster_o.add_overlay(&pp);
         }
         let big = gtk::Button::builder().icon_name("media-playback-start-symbolic").css_classes(["circular", "video-big-play"]).halign(gtk::Align::Center).valign(gtk::Align::Center).tooltip_text(t("Play")).build();

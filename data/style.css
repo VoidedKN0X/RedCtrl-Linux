@@ -163,7 +163,6 @@ button.more-button { min-width: 32px; min-height: 32px; color: var(--ctrl-muted)
 .post-media { border-radius: 18px; background: var(--ctrl-raised); }
 button.media-button { padding: 0; margin: 0; background: none; box-shadow: none; min-height: 0; min-width: 0; border-radius: 18px; }
 .gallery { border-radius: 18px; }
-.blurred { filter: blur(28px); }
 button.cover { background: alpha(#000000, 0.35); color: #FFFFFF; border-radius: 18px; }
 .cover-label { font-weight: 700; font-size: 11.25pt; }
 .link-card { border-radius: 18px; background: var(--ctrl-raised); }

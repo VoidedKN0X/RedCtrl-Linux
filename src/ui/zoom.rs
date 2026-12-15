@@ -42,6 +42,17 @@ mod imp {
             obj.set_hexpand(true);
             obj.set_vexpand(true);
             obj.set_overflow(gtk::Overflow::Hidden);
+            // The owner's callbacks hold the viewer around this (its carousel, buttons): let go of
+            // them when the screen closes (release.rs ends every widget on it with "destroy").
+            obj.connect_destroy(|z| {
+                let imp = z.imp();
+                imp.on_tap.take();
+                imp.on_zoom.take();
+                imp.on_egg.take();
+                if let Some(id) = imp.tap_pending.take() {
+                    id.remove();
+                }
+            });
         }
     }
 

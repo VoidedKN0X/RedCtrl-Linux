@@ -199,8 +199,9 @@ pub fn link_preview(win: &Window, p: &Post) -> gtk::Widget {
     b.add_css_class("link-card");
     if let Some(img) = &p.preview {
         let pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Cover).hexpand(true).build();
-        crate::ui::images::load(&pic, &img.for_width(crate::ui::media::wanted_width()));
-        let frame = crate::ui::media::sized(&pic, img.aspect().clamp(1.3, 2.4));
+        let ratio = img.aspect().clamp(1.3, 2.4);
+        crate::ui::images::load(&pic, &img.for_width(crate::ui::media::wanted_width()), crate::ui::images::Fit::content(ratio, true));
+        let frame = crate::ui::media::sized(&pic, ratio);
         b.append(&frame);
     }
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
