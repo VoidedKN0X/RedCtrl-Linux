@@ -19,6 +19,8 @@ fn fake() -> Option<&'static Mutex<HashMap<String, String>>> {
     (crate::test_mode() && crate::env("FAKE_KEYRING").is_some()).then(|| FAKE.get_or_init(Default::default))
 }
 
+/// Seals what you opened and searched at rest ([crate::data::sealed]).
+pub const DATA: &str = "data-key";
 pub const LOCK_PEPPER: &str = "lock-pepper";
 pub const LOCK_BIOMETRIC: &str = "lock-biometric";
 

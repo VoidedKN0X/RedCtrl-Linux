@@ -69,7 +69,9 @@ token) is kept only in the keyring.
   community to one. Saved, upvoted and hidden posts.
 - **Search**: posts (sort and time), communities and people; within one community; recent
   searches on this phone; typing r/name or u/name goes straight there.
-- **History** of the posts you opened, on this phone only (Reddit isn't asked or told).
+- **History** of the posts you opened, on this phone only (Reddit isn't asked or told). It is
+  encrypted on the phone together with your recent searches (AES-256-GCM, with a key in the keyring),
+  as in the Android app; without a keyring it is a plain file only you can read.
 - **Content settings**: show NSFW (also sets your account's "show mature content"), blur NSFW,
   cover spoilers, filters for communities in Popular/All and for words in titles, blocked people
   with Unblock.
