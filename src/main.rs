@@ -96,11 +96,27 @@ fn main() -> gtk::glib::ExitCode {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::try_from_env(format!("{ENV}_LOG")).unwrap_or_else(|_| "warn".into()))
         .init();
+    data::guard::harden_process();
     let _ = rt::rt();
+    // The app lock's state in the keyring and in the app's files are brought in line, off the start
+    // path (it asks the keyring). A lock that was taken off by deleting a file comes back on.
+    std::thread::spawn(|| {
+        if data::lock::reconcile() {
+            gtk::glib::MainContext::default().invoke(|| {
+                ui::lock::on_foreground();
+            });
+        }
+    });
     let _ = gst::init();
     gio::resources_register_include!("app.gresource").expect("bundled resources");
     let app = adw::Application::builder().application_id(app_id()).flags(gio::ApplicationFlags::HANDLES_OPEN | gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
     app.connect_startup(|app| {
+        // The phone locks its screen or goes to sleep: RedCtrl locks with it.
+        data::guard::on_screen_lock(|| {
+            if data::lock::enabled() && data::lock::is_open() {
+                ui::lock::lock_now();
+            }
+        });
         // Made once, before anything reads the settings.
         let _ = data::prefs::device_id();
         let p = data::prefs::read_fresh();

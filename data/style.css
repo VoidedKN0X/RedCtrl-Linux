@@ -260,3 +260,5 @@ button.video-big-play { min-width: 64px; min-height: 64px; background: alpha(#00
 .video-controls scale trough { min-height: 4px; background: alpha(#FFFFFF, 0.3); }
 .video-controls scale highlight { background: var(--accent-bg-color); }
 .video-error { padding: 12px; border-radius: 14px; background: alpha(#000000, 0.8); color: #FFFFFF; margin: 20px; }
+/* Messages above the floating tab bar. */
+toastoverlay.above-bar > toast { margin-bottom: 76px; }

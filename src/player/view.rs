@@ -27,6 +27,10 @@ pub struct Player {
     engine: RefCell<Option<Rc<Engine>>>,
     picture: gtk::Picture,
     poster: gtk::Overlay,
+    /// The play button on the poster.
+    big: gtk::Button,
+    /// The length on the poster (under the controls once it starts).
+    badge: Option<gtk::Label>,
     controls: gtk::Box,
     play: gtk::Button,
     mute: gtk::Button,
@@ -70,10 +74,11 @@ impl Player {
         }
         let big = gtk::Button::builder().icon_name("media-playback-start-symbolic").css_classes(["circular", "video-big-play"]).halign(gtk::Align::Center).valign(gtk::Align::Center).tooltip_text(t("Play")).build();
         poster_o.add_overlay(&big);
-        if video.duration > 0 {
+        let badge = (video.duration > 0).then(|| {
             let d = gtk::Label::builder().label(crate::ui::fmt::clock(video.duration * 1000)).css_classes(["video-badge"]).halign(gtk::Align::End).valign(gtk::Align::End).margin_end(10).margin_bottom(10).build();
             poster_o.add_overlay(&d);
-        }
+            d
+        });
         root.add_overlay(&poster_o);
         let spinner = adw::Spinner::builder().width_request(36).height_request(36).halign(gtk::Align::Center).valign(gtk::Align::Center).visible(false).build();
         root.add_overlay(&spinner);
@@ -101,6 +106,8 @@ impl Player {
             engine: RefCell::new(None),
             picture,
             poster: poster_o,
+            big: big.clone(),
+            badge,
             controls,
             play,
             mute,
@@ -225,9 +232,10 @@ impl Player {
             e.limit_bitrate(1200);
         }
         self.picture.set_paintable(Some(&e.paintable()));
-        e.load(LoadRequest { url: url_for(&self.video), start_ms: self.start_ms.get(), paused: false });
+        e.load(LoadRequest { url: url_for(&self.video), start_ms: self.start_ms.get(), paused: false, speed: 1.0, video: true });
         self.engine.replace(Some(e));
-        self.poster.set_visible(false);
+        // The poster stays until the first picture is there (it was black in between).
+        self.show_start(false);
         self.error.set_visible(false);
         self.controls.set_visible(true);
         self.hide_at.set(glib::monotonic_time() + 3_000_000);
@@ -293,6 +301,9 @@ impl Player {
             self.show_error(err);
             return;
         }
+        if e.has_picture() && self.poster.is_visible() {
+            self.poster.set_visible(false);
+        }
         let playing = s.play_when_ready && !s.ended;
         self.play.set_icon_name(if playing { "media-playback-pause-symbolic" } else { "media-playback-start-symbolic" });
         self.play.set_tooltip_text(Some(if playing { t("Pause") } else { t("Play") }));
@@ -307,11 +318,20 @@ impl Player {
         }
     }
 
+    /// The play button and the length on the poster.
+    fn show_start(&self, on: bool) {
+        self.big.set_visible(on);
+        if let Some(b) = &self.badge {
+            b.set_visible(on);
+        }
+    }
+
     fn show_error(&self, text: &str) {
         self.error.set_label(text);
         self.error.set_visible(true);
         self.spinner.set_visible(false);
         self.poster.set_visible(true);
+        self.show_start(true);
     }
 
     /// Stops and frees the engine (the poster again).
@@ -324,6 +344,7 @@ impl Player {
         }
         self.picture.set_paintable(None::<&gtk::gdk::Paintable>);
         self.poster.set_visible(true);
+        self.show_start(true);
         self.controls.set_visible(false);
         self.spinner.set_visible(false);
     }
