@@ -67,6 +67,12 @@
     <content_attribute id="language-humor">moderate</content_attribute>
   </content_rating>
   <releases>
+    <release version="1.0.5" date="2026-12-17">
+      <description>
+        <p>RedCtrl no longer touches the phone's own sound setting for the app: muting videos (the setting and the button) happens inside the app, so videos can't end up silent for good.</p>
+      </description>
+      <url type="details">https://github.com/VoidedKN0X/RedCtrl-Linux/releases/tag/v1.0.5</url>
+    </release>
     <release version="1.0.4" date="2026-12-17">
       <description>
         <p>Videos no longer hang when you jump to another spot, and the preview picture stays until the video really starts. Messages appear above the tab bar. The app lock is harder to get around: it stays on when its settings file is removed, locks with the phone's screen, and Forgot PIN asks for the phone's password first.</p>
